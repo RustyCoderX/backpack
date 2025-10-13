@@ -33,10 +33,14 @@
     "sync-i18n-to-airtable": "npx esno scripts/sync-localizations-to-airtable.ts",
     "check-deps": "check-dependency-version-consistency .",
     "postinstall": "husky install",
-    "gql": "env-cmd --silent turbo run gql:generate"
+    "gql": "env-cmd --silent turbo run gql:generate",
+    "mock-server": "node mock-server.js"
   },
   "devDependencies": {
     "@manypkg/cli": "^0.21.1",
+    "@types/cors": "^2",
+    "@types/express": "^5",
+    "@types/function-bind": "^1",
     "airtable": "^0.12.2",
     "buffer": "^5.5.0",
     "chalk": "4.1.2",
@@ -44,7 +48,7 @@
     "depcheck": "^1.4.7",
     "env-cmd": "^10.1.0",
     "eslint": "^8.49.0",
-    "graphql": "^16.8.1",
+    "graphql": "^16.11.0",
     "husky": "^8.0.3",
     "lint-staged": "^15.2.0",
     "prettier": "^3.2.4",
@@ -75,6 +79,10 @@
     "yarn": "^4.0.0"
   },
   "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-graphql": "^0.12.0",
+    "function-bind": "^1.1.2",
     "patch-package": "^6.5.0"
   }
 }
