@@ -252,13 +252,21 @@ const UninstallConfirmationCard = ({ xnft }: { xnft: any }) => {
     //
     // Confirm tx.
     //
+    logger.debug("starting transaction confirmation", { txSig });
     try {
-      await confirmTransaction(
+      // Add a UI-level timeout to prevent indefinite hanging
+      const confirmationPromise = confirmTransaction(
         ctx.connection,
         txSig,
         ctx.commitment === "finalized" ? "finalized" : "confirmed"
       );
 
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("UI timeout: confirmation took too long")), 45000)
+      );
+
+      await Promise.race([confirmationPromise, timeoutPromise]);
+      logger.debug("transaction confirmed successfully", { txSig });
       setCardType("complete");
     } catch (err: any) {
       logger.error("unable to confirm", err);
