@@ -15,6 +15,7 @@ export function Simulator({
   deepXnftPath: string;
 }) {
   const refresh = useJavaScriptRefresh(SIMULATOR_URL);
+  console.log("Simulator: refresh triggered", { refresh, SIMULATOR_URL });
   return (
     <PluginDisplay key={refresh} plugin={plugin} deepXnftPath={deepXnftPath} />
   );
@@ -27,16 +28,22 @@ function useJavaScriptRefresh(url: string): number {
     let previous: any = null;
     const i = setInterval(() => {
       (async () => {
-        const js = await (await fetch(url)).text();
-        const noTSjs = js?.replaceAll(removeTimestamps, ""); // remove cachebusting timestamps next.js
-        if (previous !== null && previous !== noTSjs) {
-          setRefresh((r) => r + 1);
+        try {
+          const js = await (await fetch(url)).text();
+          const noTSjs = js?.replaceAll(removeTimestamps, ""); // remove cachebusting timestamps next.js
+          console.log("Simulator: checking for refresh", { url, hasPrevious: previous !== null, jsLength: js?.length });
+          if (previous !== null && previous !== noTSjs) {
+            console.log("Simulator: refresh triggered due to JS change");
+            setRefresh((r) => r + 1);
+          }
+          previous = noTSjs;
+        } catch (error) {
+          console.error("Simulator: error fetching JS", error);
         }
-        previous = noTSjs;
       })();
     }, 1000);
     return () => clearInterval(i);
-  }, []);
+  }, [url]);
 
   return refresh;
 }

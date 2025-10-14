@@ -71,6 +71,7 @@ export function usePluginUrl(address?: string) {
   useEffect(() => {
     (async () => {
       if (address?.toString() === "11111111111111111111111111111111") {
+        console.log("usePluginUrl: Setting Simulator URL", { address });
         setUrl("Simulator");
       } else if (cached) {
         setUrl(cached.iframeRootUrl);
@@ -83,7 +84,7 @@ export function usePluginUrl(address?: string) {
         }
       }
     })();
-  }, [cached]);
+  }, [cached, address]);
 
   return url;
 }
@@ -96,7 +97,8 @@ export function useFreshPlugin(address?: string): {
   const connectionUrls = useConnectionUrls();
   const activePublicKeys = useActivePublicKeys();
   const [result, setResult] = useState<Plugin | undefined>(
-    PLUGIN_CACHE.get(address ?? "")
+    // For Simulator, don't use cache to ensure fresh instance
+    address === "11111111111111111111111111111111" ? undefined : PLUGIN_CACHE.get(address ?? "")
   );
   const [state, setState] = useState<"loading" | "done" | "error">("loading");
 
@@ -127,7 +129,10 @@ export function useFreshPlugin(address?: string): {
           request: setTransactionRequest,
           openPlugin,
         });
-        PLUGIN_CACHE.set(address, plugin);
+        // For Simulator, don't cache to prevent stale connections
+        if (address !== "11111111111111111111111111111111") {
+          PLUGIN_CACHE.set(address, plugin);
+        }
         setResult(plugin);
         setState("done");
       } catch (err) {
@@ -144,6 +149,21 @@ export function useFreshPlugin(address?: string): {
 }
 
 export function getPlugin(p: any): Plugin {
+  // For Simulator, don't cache to prevent stale connections
+  if (p.install.account.xnft.toString() === "11111111111111111111111111111111") {
+    console.log("getPlugin: Creating fresh Simulator plugin instance", { xnftAddress: p.install.account.xnft.toString() });
+    return new Plugin(
+      p.install.account.xnft,
+      p.install.publicKey,
+      p.url,
+      p.iconUrl,
+      p.splashUrls ?? {},
+      p.title,
+      p.activeWallets,
+      p.connectionUrls
+    );
+  }
+
   let plug = PLUGIN_CACHE.get(p.install.account.xnft.toString());
   if (!plug) {
     plug = new Plugin(

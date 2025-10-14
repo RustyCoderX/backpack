@@ -69,6 +69,7 @@ function LoadPlugin({
   });
 
   if (xnftAddress === DEFAULT_PUBKEY_STR) {
+    console.log("LoadPlugin: Loading Simulator plugin", { xnftAddress, plugin: plugin.xnftAddress.toString() });
     return <Simulator plugin={plugin} deepXnftPath={deepXnftPath} />;
   }
   return <PluginDisplay plugin={plugin} deepXnftPath={deepXnftPath} />;
