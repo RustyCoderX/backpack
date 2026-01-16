@@ -146,7 +146,9 @@ function _Collectibles({
   const groupedCollectibles = useMemo(
     () =>
       getGroupedCollectibles(
-        data?.wallet?.nfts?.edges.map((e) => e.node) ?? []
+        (data?.wallet?.nfts?.edges.map((e) => e.node) ?? []).sort((a, b) =>
+          a.address.localeCompare(b.address)
+        )
       ),
     [data]
   );
