@@ -56,7 +56,7 @@ export function PluginRenderer({
       };
     }
     return () => {};
-  }, [plugin, ref]);
+  }, [plugin?.xnftAddress?.toString(), ref]);
 
   useLayoutEffect(() => {
     const resizeHandler = () => {

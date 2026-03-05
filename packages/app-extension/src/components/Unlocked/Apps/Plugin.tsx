@@ -101,7 +101,7 @@ export function PluginDisplay({
       <Suspense fallback={<Loading />}>
         {plugin ? (
           <PluginRenderer
-            key={plugin?.iframeRootUrl}
+            key={plugin?.xnftAddress?.toString()}
             plugin={plugin}
             deepXnftPath={deepXnftPath}
           />
